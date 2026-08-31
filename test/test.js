@@ -63,3 +63,39 @@ test('fromFileSync', (t) => {
 
     t.deepEqual(actualData, expectedData);
 });
+
+test('fromString with folded (long) lines', (t) => {
+    const vcardData = [
+        'BEGIN:VCARD',
+        'VERSION:2.1',
+        'N;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:;=D7=A9',
+        ' =D7=99=D7=A8;;;',
+        'FN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:=D7=A9',
+        ' =D7=99=D7=A8',
+        'END:VCARD'
+    ].join('\n');
+
+    const expectedVcardData = {
+        'VCARD': {
+            'VERSION': '2.1',
+            'N': {
+                value: ';=D7=A9=D7=99=D7=A8;;;',
+                params: [
+                    { CHARSET: 'UTF-8' },
+                    { ENCODING: 'QUOTED-PRINTABLE' }
+                ]
+            },
+            'FN': {
+                value: '=D7=A9=D7=99=D7=A8',
+                params: [
+                    { CHARSET: 'UTF-8' },
+                    { ENCODING: 'QUOTED-PRINTABLE' }
+                ]
+            }
+        }
+    };
+
+    const actualData = fromString(vcardData);
+
+    t.deepEqual(actualData, expectedVcardData);
+});
